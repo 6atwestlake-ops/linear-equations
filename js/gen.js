@@ -357,7 +357,7 @@
   }
   function svgFrame(W, H) {
     return '<svg viewBox="0 0 340 190" class="geo"><rect x="70" y="10" width="200" height="160" fill="#d9c7a8" stroke="#6b4f2a" stroke-width="2"/><rect x="95" y="35" width="150" height="110" fill="#e8f1fa" stroke="#175d91" stroke-width="2"/>' +
-      '<text x="170" y="95" text-anchor="middle">' + W + ' cm \u00d7 ' + H + ' cm</text><text x="82" y="185" text-anchor="middle">x</text><line x1="70" y1="178" x2="95" y2="178" stroke="#333"/><text x="300" y="95">frame width x</text></svg>';
+      '<text x="170" y="95" text-anchor="middle">' + W + ' cm \u00d7 ' + H + ' cm</text><text x="82.5" y="95" text-anchor="middle" font-style="italic">x</text><text x="170" y="28" text-anchor="middle" font-style="italic">x</text><text x="257.5" y="95" text-anchor="middle" font-style="italic">x</text><text x="170" y="163" text-anchor="middle" font-style="italic">x</text></svg>';
   }
   var T8 = [
     function () { // rectangle & triangle same perimeter
