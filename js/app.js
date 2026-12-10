@@ -23,7 +23,7 @@
   // ---------------- Home ----------------
   function home() {
     stopTimer(); S = null; top();
-    var h = '<header><h1>Linear Equations</h1><p>Grade 9 \u00b7 Chapter 6 \u00b7 Solve, check, master</p></header>';
+    var h = '<header><h1>Unit 6: Algebra</h1><p>BC Grade 9 \u00b7 Solving Equations</p></header>';
     h += '<div class="big-btns"><button class="fast-btn" data-act="review">\u26a1 Fast Review</button><button data-act="history">\ud83d\udd58 History</button></div>';
     h += '<section><h2>Warm-ups</h2><div class="muted small">20 questions each. Start here.</div>';
     X.MODS.forEach(function (md) {
@@ -38,7 +38,7 @@
         '<button data-lv="' + md.id + 'A"><b>Level A</b>' + bestH(md.id + 'A') + '</button>' +
         '<button data-lv="' + md.id + 'B"><b>Level B</b>' + bestH(md.id + 'B') + '</button></div></div>';
     });
-    h += '</section><section><h2>Unit Test</h2><button class="module primary" data-lv="ut"><span><span class="nm">Chapter 6 Unit Test</span><br><span class="small">20 mixed questions \u00b7 timed \u00b7 no hints</span></span>' + bestH('ut').replace('class="best"', 'class="best" style="color:#fff"') + '</button></section>';
+    h += '</section><section><h2>Unit Test</h2><button class="module primary" data-lv="ut"><span><span class="nm">Unit 6 Algebra Unit Test</span><br><span class="small">20 mixed questions \u00b7 timed \u00b7 no hints</span></span>' + bestH('ut').replace('class="best"', 'class="best" style="color:#fff"') + '</button></section>';
     h += '<section><h2>How to answer</h2><p class="muted">Type with the number pad. Tap <b>\u00b1</b> to make it negative and <b>/</b> for a fraction, like 3/4. Give fractions in lowest terms (you get a reminder if you forget). Decimals like 0.75 are fine when they are exact.</p>' +
       '<p class="muted">Works with no cell service: open in Safari, tap Share, then <b>Add to Home Screen</b>, and open it once while online.</p>' +
       '<button class="warn" data-act="reset">Reset all progress</button></section>';
@@ -150,7 +150,7 @@
 
   // ---------------- History ----------------
   function histDetailH(r) {
-    var h = '<div class="hd"><div class="muted">Cole \u00b7 Linear Equations \u00b7 ' + fmtDate(r.ts) + '</div><h2 style="margin:6px 0 2px">' + r.name + '</h2>' +
+    var h = '<div class="hd"><div class="muted">Cole \u00b7 Unit 6: Algebra \u00b7 ' + fmtDate(r.ts) + '</div><h2 style="margin:6px 0 2px">' + r.name + '</h2>' +
       '<div><span class="score">' + r.s + '/' + r.t + '</span> &nbsp;' + Math.round(100 * r.s / Math.max(1, r.t)) + '%' + (r.complete ? '' : ' <span class="bad">(stopped after ' + r.t + ' of ' + r.of + ')</span>') + '</div>' +
       '<div>\u23f1 Time: <b>' + mmss(r.secs) + '</b> \u00b7 \ud83d\udca1 Hints used: <b>' + r.hints + '</b></div>';
     if (r.wrong.length) {

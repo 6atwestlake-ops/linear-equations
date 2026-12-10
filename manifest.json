@@ -1,7 +1,7 @@
 {
-  "name": "Linear Equations",
-  "short_name": "Linear Eqns",
-  "description": "Grade 9 Chapter 6 Linear Equations practice. Works offline once saved to your Home Screen.",
+  "name": "Unit 6 Algebra",
+  "short_name": "Unit 6 Algebra",
+  "description": "Grade 9 Unit 6 Algebra practice. Works offline once saved to your Home Screen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
