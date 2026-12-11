@@ -22,6 +22,7 @@
 
   // ---------------- Home ----------------
   function home() {
+    if (chalkOpen) closeChalk();
     stopTimer(); S = null; top();
     var h = '<header><h1>Unit 6: Algebra</h1><p>BC Grade 9 \u00b7 Solving Equations</p></header>';
     h += '<div class="big-btns"><button class="fast-btn" data-act="review">\u26a1 Fast Review</button><button data-act="history">\ud83d\udd58 History</button></div>';
@@ -48,15 +49,15 @@
   // ---------------- Quiz ----------------
   function start(id) {
     var lv = lvById(id); if (!lv) return home();
-    S = { lv: lv, qs: X.makeLevel(lv), i: 0, score: 0, wrong: [], hints: 0, start: Date.now(), answered: 0, test: id === 'ut', hintThis: false, done: false };
+    S = { typed: '', lv: lv, qs: X.makeLevel(lv), i: 0, score: 0, wrong: [], hints: 0, start: Date.now(), answered: 0, test: id === 'ut', hintThis: false, done: false };
     stopTimer();
-    timer = setInterval(function () { var c = document.getElementById('clock'); if (c && S) c.textContent = mmss((Date.now() - S.start) / 1000); }, 1000);
+    timer = setInterval(function () { var c = document.getElementById('clock'); if (c && S) c.textContent = mmss((Date.now() - S.start) / 1000); var cc = document.getElementById('chalkClock'); if (cc && S) cc.textContent = mmss((Date.now() - S.start) / 1000); }, 1000);
     renderQ();
   }
   function isWord(q) { return q.prompt.indexOf('<span class="m">') !== 0; }
   function renderQ() {
     var q = S.qs[S.i], n = S.qs.length; S.hintThis = false; top();
-    var h = '<div class="bar"><button data-act="home">\u2302 Home</button><span class="lvname">' + S.lv.name + '</span><button data-act="restart">\u21bb Restart</button></div>';
+    var h = '<div class="bar"><button data-act="home">\u2302 Home</button><span class="lvname">' + S.lv.name + '</span><button class="chalk-btn" data-act="chalk">\ud83d\udfe9 Chalkboard</button><button data-act="restart">\u21bb Restart</button></div>';
     h += '<progress max="' + n + '" value="' + S.i + '"></progress><div class="stats"><span>Question ' + (S.i + 1) + ' of ' + n + '</span><span>Score ' + S.score + '</span><span>\u23f1 <span id="clock" class="clock">' + mmss((Date.now() - S.start) / 1000) + '</span></span></div>';
     h += '<section><div class="instr">' + q.instr + '</div><div class="prompt' + (isWord(q) ? ' word' : '') + '">' + q.prompt + '</div>' + (q.svg || '');
     if (q.kind === 'num') {
@@ -72,7 +73,8 @@
     app.innerHTML = h;
     var inp = document.getElementById('ans');
     if (inp) {
-      inp.addEventListener('input', preview);
+      if (S.typed) inp.value = S.typed;
+      inp.addEventListener('input', function () { S.typed = inp.value; preview(); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
       try { inp.focus({ preventScroll: true }); } catch (e) {}
     }
@@ -82,10 +84,12 @@
     var v = inp.value.trim();
     p.innerHTML = v ? '<span class="muted">Your answer: </span>' + X.typedH(v) : '';
   }
-  function note(msg) { document.getElementById('fb').innerHTML = '<div class="fb note">' + msg + '</div>'; }
+  function note(msg) { document.getElementById('fb').innerHTML = '<div class="fb note">' + msg + '</div>'; var c = document.getElementById('chalkFb'); if (c && chalkOpen) c.innerHTML = '<div class="fb note">' + msg + '</div>'; }
   function check() {
     if (!S || S.qs[S.i].doneQ) return;
-    var q = S.qs[S.i], inp = document.getElementById('ans'), raw = inp.value;
+    var q = S.qs[S.i], inp = document.getElementById('ans');
+    if (chalkOpen && document.getElementById('cans')) { inp.value = document.getElementById('cans').value; S.typed = inp.value; }
+    var raw = inp.value;
     var g = X.grade(raw, q.ans);
     if (g === 'empty') return note('Type an answer first.');
     if (g === 'format') return note('I can\u2019t read that. Type a number like ' + X.MINUS + '3, 2.5 or 3/4.');
@@ -95,7 +99,7 @@
   }
   function choose(i) {
     var q = S.qs[S.i]; if (q.doneQ) return;
-    var btns = app.querySelectorAll('[data-act=choice]');
+    var btns = app.querySelectorAll((chalkOpen ? '#chalk ' : '#app ') + '[data-act=choice]');
     for (var k = 0; k < btns.length; k++) { btns[k].disabled = true; if (k === q.correct) btns[k].className = 'right'; else if (k === i) btns[k].className = 'wrong'; }
     finishQ(i === q.correct, String.fromCharCode(65 + i) + '. ' + q.choices[i]);
   }
@@ -117,6 +121,7 @@
       stepsH(q) + '</div><button class="primary" style="width:100%;margin-top:12px" data-act="next" id="nextBtn">' + (last ? 'See results' : 'Next \u2192') + '</button>';
     document.getElementById('fb').innerHTML = h;
     var s = document.querySelector('.stats span:nth-child(2)'); if (s) s.textContent = 'Score ' + S.score;
+    if (chalkOpen) closeChalk();
     setTimeout(function () { var fb = document.getElementById('fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
   }
   function hint() {
@@ -198,7 +203,7 @@
     list.innerHTML = revQs.map(function (q, i) {
       return '<div class="rev-item" data-act="reveal" data-i="' + i + '"><div class="rev-mod">' + q.modName + '</div><div class="instr">' + q.instr + '</div><div class="prompt' + (isWord(q) ? ' word' : '') + '">' + q.prompt + '</div>' + (q.svg || '') +
         (q.kind === 'mc' ? '<div class="small">' + q.choices.map(function (c, k) { return String.fromCharCode(65 + k) + '. ' + c; }).join('<br>') + '</div>' : '') +
-        '<div class="rev-a">Tap to show answer</div></div>';
+        '<div class="row rev-foot"><span class="rev-a grow">Tap to show answer</span><button class="chalk-btn small-btn" data-act="chalkRev" data-i="' + i + '">\ud83d\udfe9 Chalkboard</button></div></div>';
     }).join('');
   }
   function reveal(el) {
@@ -206,6 +211,104 @@
     if (!q || a.classList.contains('shown')) return;
     a.className = 'rev-a shown';
     a.innerHTML = '<b class="good">Answer: ' + (q.kind === 'mc' ? String.fromCharCode(65 + q.correct) + '. ' : '') + q.ansH + (q.unit ? ' ' + q.unit : '') + '</b>' + stepsH(q);
+  }
+
+
+  // ---------------- Chalkboard ----------------
+  var chalkOpen = false, chalkMode = null, chalkRev = null;
+  var CHALK_COLOURS = [['#f6f6f0', 'White'], ['#ffe27a', 'Yellow'], ['#9fd3ff', 'Blue']];
+  function chalkHost() { var c = document.getElementById('chalk'); if (!c) { c = document.createElement('div'); c.id = 'chalk'; document.body.appendChild(c); } return c; }
+  function toolsH() {
+    return '<div class="chalk-tools"><button data-act="chalkBack">\u2190 Back to question</button><span class="grow"></span>' +
+      CHALK_COLOURS.map(function (c) { return '<button class="chalk-col' + (c[0] === '#f6f6f0' ? ' on' : '') + '" data-act="chalkCol" data-c="' + c[0] + '" aria-label="' + c[1] + ' chalk" style="--c:' + c[0] + '"></button>'; }).join('') +
+      '<button data-act="chalkErase" id="chalkErase">Eraser</button><button data-act="chalkUndo">Undo</button><button data-act="chalkClear">Clear</button></div>';
+  }
+  function answerH(q) {
+    if (q.kind === 'num') {
+      return '<div class="ans-row"><input id="cans" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer">' +
+        '<button class="key" data-act="cpm" aria-label="Make negative">\u00b1</button><button class="key" data-act="cslash" aria-label="Fraction bar">/</button>' + (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') + '</div>' +
+        '<div class="preview" id="cpreview"></div><button class="primary chalk-check" data-act="check" id="ccheckBtn">Check</button>';
+    }
+    return '<div class="choices chalk-choices">' + q.choices.map(function (c, i) { return '<button data-act="choice" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + c + '</button>'; }).join('') + '</div>';
+  }
+  function openChalk(mode, rev) {
+    var q = mode === 'quiz' ? S.qs[S.i] : rev;
+    chalkMode = mode; chalkRev = rev || null; chalkOpen = true;
+    var c = chalkHost();
+    var h = '<div class="chalk-head"><div class="chalk-bar"><span class="chalk-title">\ud83d\udfe9 Chalkboard</span>' +
+      (mode === 'quiz' ? '<span class="muted small">Q' + (S.i + 1) + ' of ' + S.qs.length + '</span><span>\u23f1 <span id="chalkClock" class="clock">' + mmss((Date.now() - S.start) / 1000) + '</span></span>' : '') +
+      '</div>' + toolsH() +
+      '<div class="chalk-q"><div class="instr">' + q.instr + '</div><div class="prompt' + (isWord(q) ? ' word' : '') + '">' + q.prompt + '</div>' + (q.svg || '') + '</div></div>' +
+      '<div class="chalk-board" id="chalkBoard"><canvas id="chalkCanvas"></canvas></div><div class="chalk-bottom">';
+    if (mode === 'quiz') h += answerH(q) + '<div id="chalkFb"></div>';
+    else h += '<div class="rev-a" id="chalkRevA" data-act="chalkReveal">Tap to show answer</div>';
+    c.innerHTML = h + '</div>';
+    c.hidden = false; document.body.classList.add('chalk-on');
+    if (!q.chalk) q.chalk = [];
+    window.LEQChalk.mount(document.getElementById('chalkCanvas'), document.getElementById('chalkBoard'), q.chalk);
+    if (mode === 'quiz') {
+      var inp = document.getElementById('cans'), main = document.getElementById('ans');
+      if (inp) {
+        inp.value = main ? main.value : (S.typed || '');
+        inp.addEventListener('input', function () { S.typed = inp.value; var m = document.getElementById('ans'); if (m) m.value = inp.value; cpreview(); });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+        cpreview();
+      }
+    }
+    if (mode === 'quiz' && q.doneQ) {
+      ['cans', 'ccheckBtn'].forEach(function (id) { var e = document.getElementById(id); if (e) e.disabled = true; });
+      [].forEach.call(c.querySelectorAll('.key, [data-act=choice]'), function (b) { b.disabled = true; });
+      document.getElementById('chalkFb').innerHTML = '<div class="fb note">Already checked. Tap <b>Back to question</b> to see the feedback.</div>';
+    }
+    c.onclick = chalkClick;
+    c.onpointerdown = function (e) { if (e.target.closest && e.target.closest('.key')) e.preventDefault(); };
+  }
+  function cpreview() {
+    var inp = document.getElementById('cans'), p = document.getElementById('cpreview'); if (!inp || !p) return;
+    var v = inp.value.trim();
+    p.innerHTML = v ? '<span class="muted">Your answer: </span>' + X.typedH(v) : '';
+  }
+  function closeChalk() {
+    var c = document.getElementById('chalk');
+    if (chalkMode === 'quiz') { var ci = document.getElementById('cans'), mi = document.getElementById('ans'); if (ci && mi) { mi.value = ci.value; preview(); } }
+    if (c) { c.hidden = true; c.innerHTML = ''; }
+    document.body.classList.remove('chalk-on');
+    chalkOpen = false;
+    if (chalkMode === 'quiz' && S && S.qs[S.i].doneQ) { var fb = document.getElementById('fb'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: 'start' }); }
+  }
+  function chalkClick(e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null; if (!el || el.disabled) return;
+    var act = el.getAttribute('data-act'), C = window.LEQChalk, ci = document.getElementById('cans');
+    switch (act) {
+      case 'chalkBack': closeChalk(); break;
+      case 'chalkCol':
+        C.setColour(el.getAttribute('data-c'));
+        [].forEach.call(document.querySelectorAll('#chalk .chalk-col'), function (b) { b.classList.toggle('on', b === el); });
+        document.getElementById('chalkErase').classList.remove('on'); break;
+      case 'chalkErase':
+        C.setEraser(!C.eraser()); el.classList.toggle('on', C.eraser());
+        if (C.eraser()) [].forEach.call(document.querySelectorAll('#chalk .chalk-col'), function (b) { b.classList.remove('on'); });
+        else [].forEach.call(document.querySelectorAll('#chalk .chalk-col'), function (b) { b.classList.toggle('on', b.getAttribute('data-c') === C.colour()); });
+        break;
+      case 'chalkUndo': C.undo(); break;
+      case 'chalkClear': C.clear(); break;
+      case 'check': check(); break;
+      case 'choice': choose(+el.getAttribute('data-i')); break;
+      case 'cpm':
+        if (ci) { var v = ci.value.trim(); ci.value = /^[-\u2212]/.test(v) ? v.replace(/^[-\u2212]\s*/, '') : '\u2212' + v; S.typed = ci.value; var m1 = document.getElementById('ans'); if (m1) m1.value = ci.value; cpreview(); }
+        break;
+      case 'cslash':
+        if (ci && ci.value.indexOf('/') < 0) {
+          var p0 = ci.selectionStart == null ? ci.value.length : ci.selectionStart, p1 = ci.selectionEnd == null ? p0 : ci.selectionEnd;
+          ci.value = ci.value.slice(0, p0) + '/' + ci.value.slice(p1);
+          try { ci.setSelectionRange(p0 + 1, p0 + 1); } catch (er) {}
+          S.typed = ci.value; var m2 = document.getElementById('ans'); if (m2) m2.value = ci.value; cpreview();
+        }
+        break;
+      case 'chalkReveal':
+        if (chalkRev) { var a = document.getElementById('chalkRevA'); if (a && a.getAttribute('data-shown') !== '1') { a.setAttribute('data-shown', '1'); a.className = 'rev-a shown'; a.innerHTML = '<b>Answer: ' + (chalkRev.kind === 'mc' ? String.fromCharCode(65 + chalkRev.correct) + '. ' : '') + chalkRev.ansH + (chalkRev.unit ? ' ' + chalkRev.unit : '') + '</b>' + stepsH(chalkRev); } }
+        break;
+    }
   }
 
   // ---------------- Events ----------------
@@ -228,8 +331,10 @@
       case 'batch': fillReview(); break;
       case 'reveal': reveal(el); break;
       case 'check': check(); break;
+      case 'chalk': if (S && !S.done) openChalk('quiz'); break;
+      case 'chalkRev': openChalk('review', revQs[+el.getAttribute('data-i')]); break;
       case 'hint': hint(); break;
-      case 'next': S.i++; if (S.i >= S.qs.length) done(); else renderQ(); break;
+      case 'next': S.typed = ''; S.qs[S.i].chalk = null; S.i++; if (S.i >= S.qs.length) done(); else renderQ(); break;
       case 'choice': choose(+el.getAttribute('data-i')); break;
       case 'pm':
         if (inp && !inp.disabled) { var v = inp.value.trim(); inp.value = /^[-\u2212]/.test(v) ? v.replace(/^[-\u2212]\s*/, '') : '\u2212' + v; preview(); }

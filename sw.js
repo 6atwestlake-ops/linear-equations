@@ -1,6 +1,6 @@
 /* Linear Equations — offline service worker (cache-first).
    Cache prefix leq9- only; never touch other apps on this origin. */
-var CACHE = 'leq9-v3';
+var CACHE = 'leq9-v4';
 var ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ var ASSETS = [
   './js/core.js',
   './js/gen.js',
   './js/app.js',
+  './js/chalk.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'

@@ -62,3 +62,31 @@ sup{font-size:.7em;line-height:0}
 select{padding:10px;border:1px solid #b5c7d7;border-radius:10px;background:#fff;color:#17334e}
 .clock{font-variant-numeric:tabular-nums}
 main{padding-top:calc(12px + env(safe-area-inset-top))}
+/* Chalkboard */
+.chalk-btn{background:#254034;color:#f6f6f0;border-color:#254034;font-weight:600;white-space:nowrap}
+.small-btn{padding:6px 10px;font-size:14px}
+.rev-foot{margin-top:6px;justify-content:space-between}.rev-foot .rev-a{margin-top:0}
+body.chalk-on{overflow:hidden;position:fixed;width:100%}
+#chalk{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#1b2f26;padding-top:env(safe-area-inset-top)}
+#chalk[hidden]{display:none}
+.chalk-head{background:#f0f5fa;padding:6px 8px 4px;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.chalk-bar{display:flex;align-items:center;gap:10px;font-size:14px;color:#52677a}
+.chalk-title{font-weight:700;color:#254034;flex:1}
+.chalk-tools{display:flex;align-items:center;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.chalk-tools button{padding:7px 10px;font-size:14px}
+.chalk-col{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid #b5c7d7;padding:0}
+.chalk-col.on{border-color:#175d91;box-shadow:0 0 0 3px #9cc3e3}
+#chalkErase.on{background:#ffe27a;border-color:#b89a20}
+.chalk-q{background:#fff;border-radius:10px;padding:6px 10px;margin-top:4px}
+.chalk-q .instr{font-size:13px;margin-bottom:2px}
+.chalk-q .prompt{font-size:19px;margin:2px 0 4px}.chalk-q .prompt.word{font-size:15px}
+.chalk-q .m{line-height:2}.chalk-q .geo{max-height:120px}
+.chalk-q .work{font-size:15px}
+.chalk-board{flex:1;min-height:120px;position:relative;margin:6px 8px 0;border:6px solid #7a5433;border-radius:8px;background:#254034;overflow:hidden}
+#chalkCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.chalk-bottom{background:#f0f5fa;padding:8px 8px calc(8px + env(safe-area-inset-bottom));max-height:38vh;overflow-y:auto}
+.chalk-bottom .preview{margin:4px 2px;min-height:24px}
+.chalk-check{width:100%}
+.chalk-choices{max-height:30vh;overflow-y:auto}.chalk-choices button{padding:9px;font-size:15px}
+#chalk .rev-a{padding:8px;background:#fff;border-radius:10px;color:#175d91}
+#chalk .rev-a.shown{color:#172b40}
